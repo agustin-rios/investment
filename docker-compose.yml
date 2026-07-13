@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-investment_portfolio}
+      POSTGRES_USER: ${POSTGRES_USER:-investment_portfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-investment_portfolio}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-investment_portfolio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_ENV: production
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-change-me}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Sin TLS delante en este compose local; en un despliegue real, poner en True
+      # detrás de un proxy que termine HTTPS.
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DATABASE_URL: psql://${POSTGRES_USER:-investment_portfolio}:${POSTGRES_PASSWORD:-investment_portfolio}@db:5432/${POSTGRES_DB:-investment_portfolio}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

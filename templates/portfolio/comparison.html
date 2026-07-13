@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparación de portafolios</title>
+  <link rel="stylesheet" href="{% static 'portfolio/styles.css' %}">
+</head>
+<body>
+  <main>
+  <h1>Comparación de portafolios</h1>
+  <p class="subtitle">
+    Evolución de V<sub>t</sub> (valor total) y w<sub>i,t</sub> (ponderación por activo) a partir de las
+    cantidades fijadas el 15/02/22, consumiendo <code>/api/portfolios/&lt;id&gt;/history/</code>.
+  </p>
+
+  <div class="filters" id="filters">
+    <div class="filter-field">
+      <label for="portfolio-a">Portafolio A</label>
+      <select id="portfolio-a"></select>
+    </div>
+    <div class="filter-field">
+      <label for="portfolio-b">Portafolio B</label>
+      <select id="portfolio-b"></select>
+    </div>
+    <div class="filter-field">
+      <span class="filter-group-label" id="presets-label">Rango rápido</span>
+      <div class="presets" role="group" aria-labelledby="presets-label">
+        <button type="button" data-preset="all">Todo el período</button>
+        <button type="button" data-preset="quarter">Último trimestre</button>
+        <button type="button" data-preset="month">Último mes</button>
+      </div>
+    </div>
+    <div class="filter-field">
+      <label for="start-date">Desde</label>
+      <input type="date" id="start-date">
+    </div>
+    <div class="filter-field">
+      <label for="end-date">Hasta</label>
+      <input type="date" id="end-date">
+    </div>
+  </div>
+
+  <div class="error-banner" id="error-banner" role="alert"></div>
+
+  <div class="charts">
+    <div class="chart-card" id="value-card">
+      <div class="chart-card-header">
+        <h2 id="value-title">Valor total del portafolio (V<sub>t</sub>)</h2>
+        <button
+          class="table-toggle" type="button"
+          data-target="value-table" aria-controls="value-table" aria-expanded="false"
+          aria-label="Ver tabla de datos: valor total del portafolio"
+        >Ver tabla</button>
+      </div>
+      <p class="chart-caption">Comparación diaria del valor total en USD.</p>
+      <div class="chart-canvas-wrap">
+        <canvas id="value-chart" role="img" aria-label="Gráfico de línea: valor total de cada portafolio a través del tiempo"></canvas>
+      </div>
+      <div class="data-table-wrap" id="value-table"></div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card" id="weights-a-card">
+        <div class="chart-card-header">
+          <h2 id="weights-a-title">Ponderación por activo — Portafolio A</h2>
+          <button
+            class="table-toggle" type="button"
+            data-target="weights-a-table" aria-controls="weights-a-table" aria-expanded="false"
+            aria-label="Ver tabla de datos: ponderación por activo, portafolio A"
+          >Ver tabla</button>
+        </div>
+        <p class="chart-caption">% del portafolio que representa cada activo (w<sub>i,t</sub>).</p>
+        <div class="chart-canvas-wrap">
+          <canvas id="weights-a-chart" role="img" aria-label="Gráfico de área apilada: ponderación por activo del portafolio A a través del tiempo"></canvas>
+        </div>
+        <div class="data-table-wrap" id="weights-a-table"></div>
+      </div>
+
+      <div class="chart-card" id="weights-b-card">
+        <div class="chart-card-header">
+          <h2 id="weights-b-title">Ponderación por activo — Portafolio B</h2>
+          <button
+            class="table-toggle" type="button"
+            data-target="weights-b-table" aria-controls="weights-b-table" aria-expanded="false"
+            aria-label="Ver tabla de datos: ponderación por activo, portafolio B"
+          >Ver tabla</button>
+        </div>
+        <p class="chart-caption">% del portafolio que representa cada activo (w<sub>i,t</sub>).</p>
+        <div class="chart-canvas-wrap">
+          <canvas id="weights-b-chart" role="img" aria-label="Gráfico de área apilada: ponderación por activo del portafolio B a través del tiempo"></canvas>
+        </div>
+        <div class="data-table-wrap" id="weights-b-table"></div>
+      </div>
+    </div>
+  </div>
+
+  </main>
+
+  {{ page_config|json_script:"page-config" }}
+  <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'portfolio/app.js' %}"></script>
+</body>
+</html>
